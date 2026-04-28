@@ -276,3 +276,54 @@ resource "aws_eks_node_group" "main" {
     aws_iam_role_policy_attachment.eks_ecr_policy
   ]
 }
+# Kubernetes Namespaces
+# These namespaces will be created inside the EKS cluster using Terraform
+resource "kubernetes_namespace" "namespaces" {
+  for_each = toset(var.namespaces)
+
+  metadata {
+    name = each.value
+
+    labels = {
+      name        = each.value
+      project     = var.project_name
+      environment = "dev"
+      managed-by  = "terraform"
+    }
+  }
+
+  depends_on = [
+    aws_eks_node_group.main
+  ]
+}
+# Install ArgoCD using Helm via Terraform
+resource "helm_release" "argocd" {
+  name      = "argocd"
+  namespace = "argocd"
+
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argo-cd"
+
+  # Pin chart version for stable repeatable deployment
+  version = "9.5.4"
+
+  # Wait until all ArgoCD resources are ready
+  wait    = true
+  timeout = 600
+
+  values = [
+    yamlencode({
+      server = {
+        service = {
+          # For learning, we keep ClusterIP.
+          # Later we expose using Ingress.
+          type = "ClusterIP"
+        }
+      }
+    })
+  ]
+
+  depends_on = [
+    kubernetes_namespace.namespaces
+  ]
+}

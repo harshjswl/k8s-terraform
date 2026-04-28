@@ -45,3 +45,16 @@ output "eks_node_group_name" {
   description = "EKS managed node group name"
   value       = aws_eks_node_group.main.node_group_name
 }
+output "kubernetes_namespaces" {
+  description = "Kubernetes namespaces created by Terraform"
+  value       = [for ns in kubernetes_namespace.namespaces : ns.metadata[0].name]
+}
+output "argocd_namespace" {
+  description = "Namespace where ArgoCD is installed"
+  value       = helm_release.argocd.namespace
+}
+
+output "argocd_release_name" {
+  description = "ArgoCD Helm release name"
+  value       = helm_release.argocd.name
+}
