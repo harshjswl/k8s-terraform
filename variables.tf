@@ -14,13 +14,13 @@ variable "vpc_cidr" {
 }
 
 variable "public_subnet_cidrs" {
-  description =  "CIDR block for public subnets"
-  type        =  list(string)
+  description = "CIDR block for public subnets"
+  type        = list(string)
 }
 
 variable "private_subnet_cidrs" {
   description = "CIDR blocks for private subnets"
-  type = list(string)
+  type        = list(string)
 }
 
 
