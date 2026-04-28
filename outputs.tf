@@ -16,3 +16,32 @@ output "private_subnet_ids" {
   description = "IDs of private subnets"
   value       = aws_subnet.private[*].id
 }
+output "eks_cluster_role_arn" {
+  description = "IAM Role ARN for EKS Cluster"
+  value       = aws_iam_role.eks_cluster_role.arn
+}
+
+output "eks_node_role_arn" {
+  description = "IAM Role ARN for EKS Worker Nodes"
+  value       = aws_iam_role.eks_node_role.arn
+}
+
+output "eks_cluster_name" {
+  description = "EKS cluster name"
+  value       = aws_eks_cluster.main.name
+}
+
+output "eks_cluster_endpoint" {
+  description = "EKS cluster API endpoint"
+  value       = aws_eks_cluster.main.endpoint
+}
+
+output "eks_cluster_certificate_authority" {
+  description = "EKS cluster certificate authority"
+  value       = aws_eks_cluster.main.certificate_authority[0].data
+  sensitive   = true
+}
+output "eks_node_group_name" {
+  description = "EKS managed node group name"
+  value       = aws_eks_node_group.main.node_group_name
+}
